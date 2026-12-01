@@ -45,9 +45,10 @@ def main():
         data = ENTRY.encode("utf-8")
     except UnicodeEncodeError as exc:
         fail(f"entry is not valid UTF-8: {exc}")
-    # Round-trip check: the bytes must decode back to the same text.
-    if data.decode("utf-8") != ENTRY:
-        fail("entry failed UTF-8 round-trip")
+    # Control characters (other than line breaks, already rejected above)
+    # have no place in a one-line entry: fail loudly if any slipped in.
+    if any(ord(ch) < 32 for ch in ENTRY):
+        fail("entry contains control characters")
 
     os.makedirs(output_dir, exist_ok=True)
     with open(output_path, "wb") as handle:
