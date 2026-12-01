@@ -64,6 +64,16 @@ def main():
     if hashlib.sha256(written).hexdigest() != hashlib.sha256(data).hexdigest():
         fail("SHA-256 mismatch between entry and written file")
 
+    # Cross-check against the shipped entry.txt: the program and the
+    # repository must agree on the entry text; fail loudly on drift.
+    here = os.path.dirname(os.path.abspath(__file__))
+    shipped = os.path.join(here, "entry.txt")
+    if os.path.exists(shipped):
+        with open(shipped, "rb") as handle:
+            shipped_data = handle.read()
+        if shipped_data != data:
+            fail("shipped entry.txt differs from the embedded entry")
+
     print(f"Wrote {output_path} ({chars} chars, {len(data)} bytes)")
     print(f"SHA-256: {hashlib.sha256(data).hexdigest()}")
 
